@@ -1,1 +1,2 @@
-# Create your own input dataset
+Hadoop makes data processing easy. Hadoop helps analyze big data.
+Big data needs scalable systems.
