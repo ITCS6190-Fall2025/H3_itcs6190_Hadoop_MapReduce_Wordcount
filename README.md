@@ -1,126 +1,103 @@
+Hadoop MapReduce WordCount
+📌 Project Overview
 
-# WordCount-Using-MapReduce-Hadoop
+This project implements a WordCount application using Hadoop MapReduce on a Docker-based Hadoop cluster.
+It processes a text dataset and counts the frequency of each word.
 
-This repository is designed to test MapReduce jobs using a simple word count dataset. In this project we provide a input file and then we create a maaper and reducer logic to count the occurence of each word in the given input. There are sample input and Expected output for the sample input.
+⚙️ Approach and Implementation
 
-## Approach and implementation
-1. Mapper Logic: We use StringTokenizer to create tokens from the input file and loop it using while loop to map all the words in the input file with key value pairs. In this mapper, it will not count characters that are smaller than 3.
+Mapper (WordMapper.java)
 
-2. Reducer Logic: Using the output of Mapper logic we increase a variable sum value as we encounter same words and retun them. this way we will get a list of words and the number of times it occured in the input file as output.
+Splits each line into words using StringTokenizer.
 
-## Setup and Execution
+Ignores words shorter than 3 characters.
 
-### 1. **Start the Hadoop Cluster**
+Emits key-value pairs (word, 1).
 
-Run the following command to start the Hadoop cluster:
+Reducer (WordReducer.java)
 
-```bash
+Aggregates the values for each word.
+
+Emits (word, total count).
+
+Driver (Controller.java)
+
+Configures the job and sets the mapper, reducer, and input/output paths.
+
+🚀 Execution Steps
+1. Start Hadoop Cluster
 docker compose up -d
-```
 
-### 2. **Build the Code**
-
-Build the code using Maven:
-
-```bash
+2. Build the Project with Maven
 mvn clean package
-```
 
-### 4. **Copy JAR to Docker Container**
 
-Copy the JAR file to the Hadoop ResourceManager container:
+This generates the JAR file at:
 
-```bash
+target/WordCountUsingHadoop-0.0.1-SNAPSHOT.jar
+
+3. Copy JAR and Input File to ResourceManager Container
 docker cp target/WordCountUsingHadoop-0.0.1-SNAPSHOT.jar resourcemanager:/opt/hadoop-3.2.1/share/hadoop/mapreduce/
-```
-
-### 5. **Move Dataset to Docker Container**
-
-Copy the dataset to the Hadoop ResourceManager container:
-
-```bash
 docker cp shared-folder/input/data/input.txt resourcemanager:/opt/hadoop-3.2.1/share/hadoop/mapreduce/
-```
 
-### 6. **Connect to Docker Container**
-
-Access the Hadoop ResourceManager container:
-
-```bash
+4. Enter the ResourceManager Container
 docker exec -it resourcemanager /bin/bash
-```
-
-Navigate to the Hadoop directory:
-
-```bash
 cd /opt/hadoop-3.2.1/share/hadoop/mapreduce/
-```
 
-### 7. **Set Up HDFS**
-
-Create a folder in HDFS for the input dataset:
-
-```bash
+5. Load Input into HDFS
 hadoop fs -mkdir -p /input/data
-```
+hadoop fs -put -f ./input.txt /input/data
 
-Copy the input dataset to the HDFS folder:
+6. Run the MapReduce Job
+hadoop jar WordCountUsingHadoop-0.0.1-SNAPSHOT.jar com.example.controller.Controller /input/data/input.txt /output1
 
-```bash
-hadoop fs -put ./input.txt /input/data
-```
 
-### 8. **Execute the MapReduce Job**
+⚠️ If /output1 already exists, remove it with:
 
-Run your MapReduce job using the following command: Here I got an error saying output already exists so I changed it to output1 instead as destination folder
+hadoop fs -rm -r /output1
 
-```bash
-hadoop jar /opt/hadoop-3.2.1/share/hadoop/mapreduce/WordCountUsingHadoop-0.0.1-SNAPSHOT.jar com.example.controller.Controller /input/data/input.txt /output1
-```
-
-### 9. **View the Output**
-
-To view the output of your MapReduce job, use:
-
-```bash
+7. View Job Output in HDFS
 hadoop fs -cat /output1/*
-```
 
-### 10. **Copy Output from HDFS to Local OS**
+8. Copy Output from HDFS to Local Machine
 
-To copy the output from HDFS to your local machine:
+Inside container:
 
-1. Use the following command to copy from HDFS:
-    ```bash
-    hdfs dfs -get /output1 /opt/hadoop-3.2.1/share/hadoop/mapreduce/
-    ```
-
-2. use Docker to copy from the container to your local machine:
-   ```bash
-   exit 
-   ```
-    ```bash
-    docker cp resourcemanager:/opt/hadoop-3.2.1/share/hadoop/mapreduce/output1/ shared-folder/output/
-    ```
-3. Commit and push to your repo so that we can able to see your output
+hdfs dfs -get /output1 /opt/hadoop-3.2.1/share/hadoop/mapreduce/
+exit
 
 
-## Sample Input: 
- ```bash
-   Hello world
-   Hello Hadoop
-   Hadoop is powerful
-   Hadoop is used for big data
-   ```
+Outside container (PowerShell):
 
-## Expected output: 
- ```bash
-Hadoop 3
-Hello 2
-used 1
-for 1
-big 1
-data 1
-powerful 1
-world 1
-   ```
+docker cp resourcemanager:/opt/hadoop-3.2.1/share/hadoop/mapreduce/output1/ shared-folder/output/
+
+9. Final Results Location
+shared-folder/output/output1/part-r-00000
+
+⚡ Challenges & Solutions
+
+Maven not recognized → fixed by setting JAVA_HOME and adding Maven bin to PATH.
+
+HDFS output folder already exists → resolved by running hadoop fs -rm -r /output1.
+
+File not found → solved by copying input.txt to the container before running hdfs put.
+
+📥 Input Dataset (input.txt)
+Hadoop makes data processing easy.
+Hadoop helps analyze big data.
+Big data needs scalable systems.
+
+📤 Actual Output (part-r-00000)
+Hadoop     2
+data       2
+data.      1
+makes      1
+systems.   1
+helps      1
+scalable   1
+needs      1
+analyze    1
+easy.      1
+processing 1
+Big        1
+big        1
