@@ -26,52 +26,60 @@ Configures the job and sets the mapper, reducer, and input/output paths.
 
 ## 🚀 Execution Steps
 ### 1. Start Hadoop Cluster
+```text
 docker compose up -d
 
 ## 2. Build the Project with Maven
+```text
 mvn clean package
 
 
 This generates the JAR file at:
-
+```text
 target/WordCountUsingHadoop-0.0.1-SNAPSHOT.jar
 
 ## 3. Copy JAR and Input File to ResourceManager Container
+```text
 docker cp target/WordCountUsingHadoop-0.0.1-SNAPSHOT.jar resourcemanager:/opt/hadoop-3.2.1/share/hadoop/mapreduce/
 docker cp shared-folder/input/data/input.txt resourcemanager:/opt/hadoop-3.2.1/share/hadoop/mapreduce/
 
 ## 4. Enter the ResourceManager Container
+```text
 docker exec -it resourcemanager /bin/bash
 cd /opt/hadoop-3.2.1/share/hadoop/mapreduce/
 
 ## 5. Load Input into HDFS
+```text
 hadoop fs -mkdir -p /input/data
 hadoop fs -put -f ./input.txt /input/data
 
 ## 6. Run the MapReduce Job
+```text
 hadoop jar WordCountUsingHadoop-0.0.1-SNAPSHOT.jar com.example.controller.Controller /input/data/input.txt /output1
 
 
 ⚠️ If /output1 already exists, remove it with:
-
+```text
 hadoop fs -rm -r /output1
 
 ## 7. View Job Output in HDFS
+```text
 hadoop fs -cat /output1/*
 
 ## 8. Copy Output from HDFS to Local Machine
 
 Inside container:
-
+```text
 hdfs dfs -get /output1 /opt/hadoop-3.2.1/share/hadoop/mapreduce/
 exit
 
 
 Outside container (PowerShell):
-
+```text
 docker cp resourcemanager:/opt/hadoop-3.2.1/share/hadoop/mapreduce/output1/ shared-folder/output/
 
 ## 9. Final Results Location
+```text
 shared-folder/output/output1/part-r-00000
 
 # ⚡ Challenges & Solutions
@@ -83,6 +91,7 @@ shared-folder/output/output1/part-r-00000
  File not found → solved by copying input.txt to the container before running hdfs put.
 
 ## 📥 Input Dataset (input.txt)
+```text
 Hadoop makes data processing easy.
 Hadoop helps analyze big data.
 Big data needs scalable systems.
