@@ -26,7 +26,7 @@ Configures the job and sets the mapper, reducer, and input/output paths.
 
 ## 🚀 Execution Steps
 ### 1. Start Hadoop Cluster
-```text
+
 docker compose up -d
 
 ## 2. Build the Project with Maven
