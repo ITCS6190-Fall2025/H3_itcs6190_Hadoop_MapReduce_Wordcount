@@ -88,6 +88,7 @@ Hadoop helps analyze big data.
 Big data needs scalable systems.
 
 ## 📤 Actual Output (part-r-00000)
+```text
 Hadoop     2
 data       2
 data.      1
