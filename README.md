@@ -26,6 +26,3 @@ It processes a text dataset and counts the frequency of each word.
 ```text
 docker compose up -d
 
-### 2. Build the Project with Maven  
-```text
-mvn clean package
