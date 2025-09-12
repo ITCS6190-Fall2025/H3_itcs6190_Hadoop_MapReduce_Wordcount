@@ -76,11 +76,11 @@ shared-folder/output/output1/part-r-00000
 
 # ⚡ Challenges & Solutions
 
-## Maven not recognized → fixed by setting JAVA_HOME and adding Maven bin to PATH.
+### Maven not recognized → fixed by setting JAVA_HOME and adding Maven bin to PATH.
 
-## HDFS output folder already exists → resolved by running hadoop fs -rm -r /output1.
+### HDFS output folder already exists → resolved by running hadoop fs -rm -r /output1.
 
-## File not found → solved by copying input.txt to the container before running hdfs put.
+### File not found → solved by copying input.txt to the container before running hdfs put.
 
 # 📥 Input Dataset (input.txt)
 Hadoop makes data processing easy.
